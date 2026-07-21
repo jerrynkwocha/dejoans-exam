@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiQuiz — Nigerian Current Affairs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#16261F;
+    --paper:#F7F5EF;
+    --green-deep:#0E4A34;
+    --green:#12664A;
+    --green-bright:#1E9E6F;
+    --gold:#C79A3D;
+    --line:#D8D2C2;
+    --card:#FFFFFF;
+    --danger:#B2453A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stripe{
+    height:6px;
+    width:100%;
+    background:repeating-linear-gradient(90deg, var(--green) 0 40px, #fff 40px 44px, var(--green) 44px 84px);
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:36px 20px 64px;
+  }
+  header.top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:28px;
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-weight:900;
+    font-size:1.5rem;
+    letter-spacing:-0.01em;
+    color:var(--green-deep);
+  }
+  .brand span{color:var(--gold);}
+  .tag{
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    color:#6b6455;
+  }
+  .screen{display:none;}
+  .screen.active{display:block; animation:rise .35s ease both;}
+  @keyframes rise{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  h1.hero{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:2.1rem;
+    line-height:1.15;
+    margin:0 0 10px;
+    color:var(--green-deep);
+  }
+  p.lede{
+    font-size:1.02rem;
+    color:#4a463c;
+    line-height:1.55;
+    margin:0 0 28px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px;
+    box-shadow:0 1px 2px rgba(20,20,10,0.04);
+  }
+
+  label.field-label{
+    display:block;
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#6b6455;
+    margin-bottom:8px;
+  }
+  input[type=text]{
+    width:100%;
+    padding:14px 16px;
+    font-size:1rem;
+    font-family:'Inter',sans-serif;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    background:#fffdf9;
+    color:var(--ink);
+    outline:none;
+  }
+  input[type=text]:focus{border-color:var(--green-bright);}
+
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:14px 22px;
+  }
+  .btn-primary{
+    background:var(--green-deep);
+    color:#fff;
+    width:100%;
+    margin-top:18px;
+    transition:background .15s;
+  }
+  .btn-primary:hover{background:var(--green);}
+  .btn-primary:disabled{background:#b9c4bd; cursor:not-allowed;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--green-deep);
+    border:1.5px solid var(--line);
+    width:100%;
+    margin-top:10px;
+  }
+  .btn-ghost:hover{border-color:var(--green-bright);}
+
+  .board-list{list-style:none; margin:0; padding:0;}
+  .board-list li{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 4px;
+    border-bottom:1px solid var(--line);
+    font-size:0.95rem;
+  }
+  .board-list li:last-child{border-bottom:none;}
+  .rank{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    width:26px;
+    color:var(--gold);
+    flex-shrink:0;
+  }
+  .rank.top{color:var(--green-deep);}
+  .who{flex:1; font-weight:600;}
+  .score-pill{
+    font-variant-numeric:tabular-nums;
+    background:#eef3ee;
+    color:var(--green-deep);
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:0.82rem;
+    font-weight:700;
+  }
+  .empty-note{color:#8a8474; font-size:0.9rem; padding:6px 4px;}
+
+  /* Quiz */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    font-size:0.82rem;
+    color:#6b6455;
+  }
+  .progress-track{
+    width:100%;
+    height:6px;
+    background:var(--line);
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--green-bright);
+    border-radius:999px;
+    transition:width .3s ease;
+  }
+  .q-text{
+    font-family:'Fraunces',serif;
+    font-size:1.35rem;
+    font-weight:600;
+    line-height:1.35;
+    margin:0 0 22px;
+    color:var(--ink);
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    text-align:left;
+    background:#fffdf9;
+    border:1.5px solid var(--line);
+    padding:14px 16px;
+    border-radius:10px;
+    margin-bottom:10px;
+    font-size:0.96rem;
+    color:var(--ink);
+    transition:border-color .12s, background .12s;
+  }
+  .opt:hover{border-color:var(--green-bright);}
+  .opt .letter{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    color:var(--gold);
+    width:18px;
+  }
+  .opt.correct{background:#e9f5ee; border-color:var(--green-bright);}
+  .opt.wrong{background:#faeae8; border-color:var(--danger);}
+  .opt.disabled{pointer-events:none;}
+  .opt.reveal-correct{background:#e9f5ee; border-color:var(--green-bright);}
+
+  .feedback{
+    font-size:0.88rem;
+    font-weight:600;
+    margin:6px 0 18px;
+    min-height:1.2em;
+  }
+  .feedback.right{color:var(--green-deep);}
+  .feedback.wrong{color:var(--danger);}
+
+  /* Results */
+  .score-big{
+    font-family:'Fraunces',serif;
+    font-weight:900;
+    font-size:3.4rem;
+    color:var(--green-deep);
+    line-height:1;
+    margin:6px 0 2px;
+  }
+  .score-sub{color:#6b6455; font-size:0.95rem; margin-bottom:24px;}
+
+  footer.note{
+    text-align:center;
+    color:#9a9484;
+    font-size:0.78rem;
+    margin-top:30px;
+    line-height:1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .screen.active{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">Digi<span>Quiz</span></div>
+    <div class="tag">School Exam Test</div>
+  </header>
+
+  <!-- SCREEN 1: Welcome + Leaderboard preview -->
+  <section id="screen-start" class="screen active">
+    <h1 class="hero">Nigerian Current Affairs — Quick Test</h1>
+    <p class="lede">20 questions. Instant marking. See your score the moment you submit — no waiting days for results. Enter your name to begin, or check the leaderboard below first.</p>
+
+    <div class="card">
+      <label class="field-label" for="name-input">Your name</label>
+      <input type="text" id="name-input" placeholder="e.g. Chidera Okafor" maxlength="40" autocomplete="off">
+      <button class="btn-primary" id="start-btn" disabled>Start the test</button>
+    </div>
+
+    <div class="card" style="margin-top:22px;">
+      <label class="field-label">Leaderboard</label>
+      <ul class="board-list" id="leaderboard-list">
+        <li class="empty-note">Loading…</li>
+      </ul>
+    </div>
+
+    <footer class="note">Built to demonstrate online testing with automatic marking.</footer>
+  </section>
+
+  <!-- SCREEN 2: Quiz -->
+  <section id="screen-quiz" class="screen">
+    <div class="progress-row">
+      <span id="q-count">Question 1 of 20</span>
+      <span id="q-score">Score: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+
+    <div class="card">
+      <p class="q-text" id="q-text"></p>
+      <div id="options"></div>
+      <p class="feedback" id="feedback"></p>
+      <button class="btn-primary" id="next-btn" style="display:none;">Next question</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: Results -->
+  <section id="screen-results" class="screen">
+    <h1 class="hero">Test complete</h1>
+    <div class="card" style="text-align:center;">
+      <div class="score-sub" id="result-name">—</div>
+      <div class="score-big" id="result-score">0/20</div>
+      <div class="score-sub" id="result-msg">—</div>
+      <button class="btn-ghost" id="view-board-btn">View leaderboard</button>
+      <button class="btn-primary" id="retry-btn">Take the test again</button>
+    </div>
+    <footer class="note">Your result was added to the leaderboard automatically — this is the "immediate grading" moment to show the class.</footer>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const QUESTIONS = [
+    {q:"Who is the current President of Nigeria?", options:["Bola Ahmed Tinubu","Muhammadu Buhari","Goodluck Jonathan","Atiku Abubakar"], correct:0},
+    {q:"Who is the current Vice President of Nigeria?", options:["Yemi Osinbajo","Kashim Shettima","Nyesom Wike","Babajide Sanwo-Olu"], correct:1},
+    {q:"Who is the current President of the Nigerian Senate?", options:["Ahmad Lawan","Bukola Saraki","Godswill Akpabio","David Mark"], correct:2},
+    {q:"Who is the current Speaker of the House of Representatives?", options:["Femi Gbajabiamila","Tajudeen Abbas","Yakubu Dogara","Aminu Tambuwal"], correct:1},
+    {q:"Who is the current Governor of the Central Bank of Nigeria (CBN)?", options:["Godwin Emefiele","Sanusi Lamido Sanusi","Olayemi Cardoso","Kingsley Moghalu"], correct:2},
+    {q:"What is the capital city of Nigeria?", options:["Lagos","Abuja","Kano","Port Harcourt"], correct:1},
+    {q:"How many states make up the Federal Republic of Nigeria?", options:["30","33","36","40"], correct:2},
+    {q:"In what year did Nigeria gain independence from Britain?", options:["1957","1960","1963","1970"], correct:1},
+    {q:"Who was Nigeria's first President (ceremonial, at independence era)?", options:["Nnamdi Azikiwe","Tafawa Balewa","Yakubu Gowon","Olusegun Obasanjo"], correct:0},
+    {q:"Who was Nigeria's first military Head of State?", options:["Yakubu Gowon","Johnson Aguiyi-Ironsi","Murtala Mohammed","Sani Abacha"], correct:1},
+    {q:"What is Nigeria's official currency called?", options:["Cedi","Naira","Franc","Dalasi"], correct:1},
+    {q:"Which of these is the largest Nigerian state by land area?", options:["Lagos State","Niger State","Kano State","Abia State"], correct:1},
+    {q:"Which of these is generally considered Nigeria's most populous state?", options:["Kano State","Rivers State","Enugu State","Kwara State"], correct:0},
+    {q:"In what year were the last set of new Nigerian states created, bringing the total to 36?", options:["1987","1991","1996","2001"], correct:2},
+    {q:"Bayelsa State was created in 1996 out of which former state?", options:["Delta State","Rivers State","Akwa Ibom State","Cross River State"], correct:1},
+    {q:"What are the colours of the Nigerian national flag?", options:["Red-White-Red","Green-White-Green","Green-Gold-Green","Black-Green-Black"], correct:1},
+    {q:"Which body is responsible for organising and conducting elections in Nigeria?", options:["EFCC","INEC","NUC","NNPC"], correct:1},
+    {q:"Nigeria is a founding member of which West African regional bloc?", options:["ECOWAS","SADC","EAC","COMESA"], correct:0},
+    {q:"What is the current name of Nigeria's national oil company?", options:["NNPC Limited","Shell Nigeria","Total Nigeria","Nigeria Oil Corporation"], correct:0},
+    {q:"What is the title of Nigeria's national anthem, reinstated in 2024?", options:["Arise, O Compatriots","Nigeria, We Hail Thee","God Bless Nigeria","Nigeria My Beloved"], correct:1}
+  ];
+
+  const NAME_MAX = 40;
+  let currentName = "";
+  let currentIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  const el = id => document.getElementById(id);
+  const screens = {
+    start: el('screen-start'),
+    quiz: el('screen-quiz'),
+    results: el('screen-results')
+  };
+
+  function showScreen(name){
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[name].classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ---------- Leaderboard ----------
+  async function loadLeaderboard(){
+    const listEl = el('leaderboard-list');
+    try{
+      const result = await window.storage.get('digiquiz:leaderboard', true);
+      const entries = result && result.value ? JSON.parse(result.value) : [];
+      renderLeaderboard(entries);
+    }catch(e){
+      renderLeaderboard([]);
+    }
+  }
+
+  function renderLeaderboard(entries){
+    const listEl = el('leaderboard-list');
+    listEl.innerHTML = '';
+    if(!entries.length){
+      listEl.innerHTML = '<li class="empty-note">No one has taken the test yet — be the first!</li>';
+      return;
+    }
+    const sorted = [...entries].sort((a,b)=> b.score - a.score || a.time - b.time).slice(0,10);
+    sorted.forEach((e,i)=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="rank ${i<3?'top':''}">${i+1}</span><span class="who">${escapeHtml(e.name)}</span><span class="score-pill">${e.score}/20</span>`;
+      listEl.appendChild(li);
+    });
+  }
+
+  async function saveResult(name, finalScore){
+    try{
+      const result = await window.storage.get('digiquiz:leaderboard', true);
+      const entries = result && result.value ? JSON.parse(result.value) : [];
+      entries.push({name: name, score: finalScore, time: Date.now()});
+      await window.storage.set('digiquiz:leaderboard', JSON.stringify(entries), true);
+      renderLeaderboard(entries);
+    }catch(e){
+      console.error('Could not save to leaderboard', e);
+    }
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ---------- Start screen ----------
+  const nameInput = el('name-input');
+  const startBtn = el('start-btn');
+  nameInput.addEventListener('input', ()=>{
+    startBtn.disabled = nameInput.value.trim().length === 0;
+  });
+  nameInput.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && !startBtn.disabled) beginQuiz();
+  });
+  startBtn.addEventListener('click', beginQuiz);
+
+  function beginQuiz(){
+    currentName = nameInput.value.trim().slice(0, NAME_MAX) || "Anonymous";
+    currentIndex = 0;
+    score = 0;
+    showScreen('quiz');
+    renderQuestion();
+  }
+
+  // ---------- Quiz screen ----------
+  const optionsEl = el('options');
+  const feedbackEl = el('feedback');
+  const nextBtn = el('next-btn');
+
+  function renderQuestion(){
+    answered = false;
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+    nextBtn.style.display = 'none';
+
+    const item = QUESTIONS[currentIndex];
+    el('q-count').textContent = `Question ${currentIndex+1} of ${QUESTIONS.length}`;
+    el('q-score').textContent = `Score: ${score}`;
+    el('progress-fill').style.width = `${((currentIndex)/QUESTIONS.length)*100}%`;
+    el('q-text').textContent = item.q;
+
+    optionsEl.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    item.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${escapeHtml(opt)}</span>`;
+      btn.addEventListener('click', () => selectAnswer(i, btn));
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(i, btnEl){
+    if(answered) return;
+    answered = true;
+    const item = QUESTIONS[currentIndex];
+    const allBtns = optionsEl.querySelectorAll('.opt');
+    allBtns.forEach(b => b.classList.add('disabled'));
+
+    if(i === item.correct){
+      score++;
+      btnEl.classList.add('correct');
+      feedbackEl.textContent = 'Correct!';
+      feedbackEl.className = 'feedback right';
+    }else{
+      btnEl.classList.add('wrong');
+      allBtns[item.correct].classList.add('reveal-correct');
+      feedbackEl.textContent = `Not quite — correct answer: ${item.options[item.correct]}`;
+      feedbackEl.className = 'feedback wrong';
+    }
+    el('q-score').textContent = `Score: ${score}`;
+    nextBtn.style.display = 'block';
+    nextBtn.textContent = currentIndex === QUESTIONS.length - 1 ? 'See results' : 'Next question';
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    currentIndex++;
+    if(currentIndex >= QUESTIONS.length){
+      finishQuiz();
+    }else{
+      renderQuestion();
+    }
+  });
+
+  // ---------- Results screen ----------
+  function finishQuiz(){
+    el('progress-fill').style.width = '100%';
+    el('result-name').textContent = currentName;
+    el('result-score').textContent = `${score}/20`;
+    let msg;
+    const pct = score / QUESTIONS.length;
+    if(pct === 1) msg = 'Perfect score — excellent!';
+    else if(pct >= 0.8) msg = 'Great job!';
+    else if(pct >= 0.5) msg = 'Good effort — keep practising.';
+    else msg = 'Worth another attempt!';
+    el('result-msg').textContent = msg;
+    showScreen('results');
+    saveResult(currentName, score);
+  }
+
+  el('view-board-btn').addEventListener('click', ()=>{
+    showScreen('start');
+    loadLeaderboard();
+  });
+  el('retry-btn').addEventListener('click', ()=>{
+    nameInput.value = '';
+    startBtn.disabled = true;
+    showScreen('start');
+    loadLeaderboard();
+  });
+
+  // init
+  loadLeaderboard();
+})();
+</script>
+</body>
+</html>
